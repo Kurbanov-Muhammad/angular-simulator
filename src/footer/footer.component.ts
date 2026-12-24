@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IFooterLink } from '../app/interfaces/IFooterLink';
 import { IImportantLink } from '../app/interfaces/IImportantLink';
 import {
@@ -9,6 +9,8 @@ import {
 } from '@fortawesome/free-brands-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { IAppConfig } from '../app/interfaces/IAppConfig';
+import { APP_CONFIG } from '../app/config/app-config.token';
 
 @Component({
   selector: 'app-footer',
@@ -17,6 +19,8 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
   styleUrl: './footer.component.scss',
 })
 export class FooterComponent {
+
+  appConfig: IAppConfig = inject(APP_CONFIG);
 
   footerLinks: IFooterLink[] = [
     {
