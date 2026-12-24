@@ -7,6 +7,8 @@ import { PrimeNG } from 'primeng/config';
 import Lara from '@primeuix/themes/lara';
 import Nora from '@primeuix/themes/nora';
 import Aura from '@primeuix/themes/aura';
+import { APP_CONFIG } from '../config/app-config.token';
+import { IAppConfig } from '../interfaces/IAppConfig';
 
 export interface IThemeState {
   theme: Theme;
@@ -17,6 +19,12 @@ export interface IThemeState {
   providedIn: 'root',
 })
 export class ThemeService {
+
+  private appConfig: IAppConfig = inject(APP_CONFIG);
+  private primeng: PrimeNG = inject(PrimeNG);
+  private document: Document = inject(DOCUMENT);
+  private themeStorage: StorageService = inject(StorageService);
+
 
   private themeStateStorageKey: string = 'theme-state';
 
@@ -31,9 +39,6 @@ export class ThemeService {
     [Theme.LARA]: Lara,
   };
 
-  private primeng: PrimeNG = inject(PrimeNG);
-  private document: Document = inject(DOCUMENT);
-  private themeStorage: StorageService = inject(StorageService);
   private themeStateSubject: BehaviorSubject<IThemeState> =
     new BehaviorSubject<IThemeState>(this.getStoredThemeState());
 
@@ -54,6 +59,9 @@ export class ThemeService {
   }
 
   private getStoredThemeState(): IThemeState {
+    if (!this.appConfig.enableTheming) {
+      return this.defaultThemeState;
+    }
     try {
       const storedState: IThemeState | null =
         this.themeStorage.getItem<IThemeState | null>(this.themeStateStorageKey);
@@ -76,6 +84,9 @@ export class ThemeService {
   }
 
   private updateThemeState(newState: IThemeState): void {
+    if (!this.appConfig.enableTheming) {
+      return;
+    }
     this.themeStateSubject.next(newState);
     this.themeStorage.setItem<IThemeState>(this.themeStateStorageKey, newState);
   }

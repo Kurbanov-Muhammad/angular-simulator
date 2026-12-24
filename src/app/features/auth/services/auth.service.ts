@@ -14,12 +14,15 @@ import { IAuth } from '../interfaces/IAuth';
 import { Router } from '@angular/router';
 import { ITokens } from '../interfaces/ITokens';
 import { UserRole } from '../user-role.enum';
+import { IAppConfig } from '../../../interfaces/IAppConfig';
+import { APP_CONFIG } from '../../../config/app-config.token';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
 
+  private appConfig: IAppConfig = inject(APP_CONFIG);
   private http: HttpClient = inject(HttpClient);
   private router: Router = inject(Router);
   private authApiUrl: string = 'https://dummyjson.com/auth';
@@ -28,14 +31,17 @@ export class AuthService {
   private currentUserSubject: BehaviorSubject<IAuthUser | null> =
     new BehaviorSubject<IAuthUser | null>(null);
 
+  private lastLoginAtKey: string = 'last-login-at';
+
   currentUser$: Observable<IAuthUser | null> =
     this.currentUserSubject.asObservable();
 
   login(payload: ILoginPayload): Observable<IAuthUser> {
-    return this.http.post<IAuth>(`${ this.authApiUrl }/login`, payload).pipe(
+    return this.http.post<IAuth>(`${ this.authApiUrl }/login`, { ...payload, expiresInMins: this.appConfig.sessionTimeout }).pipe(
       tap((response: IAuth): void => {
         localStorage.setItem(this.accessTokenKey, response.accessToken);
         localStorage.setItem(this.refreshTokenKey, response.refreshToken);
+        localStorage.setItem(this.lastLoginAtKey, new Date().toISOString());
       }),
       switchMap((): Observable<IAuthUser> => {
         return this.loadCurrentUser();
@@ -62,6 +68,7 @@ export class AuthService {
     return this.http
       .post<ITokens>(`${ this.authApiUrl }/refresh`, {
         refreshToken: this.getRefreshToken(),
+        expiresInMins: this.appConfig.sessionTimeout
       })
       .pipe(
         tap((tokens: ITokens): void => {
@@ -97,6 +104,10 @@ export class AuthService {
         return of(null);
       }),
     );
+  }
+
+  getLastLoginAt(): string | null {
+    return localStorage.getItem(this.lastLoginAtKey);
   }
 
 }

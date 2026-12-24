@@ -14,6 +14,9 @@ import { loginInterceptor } from './interceptors/login.interceptor';
 import { errorInterceptor } from './interceptors/error.interceptor';
 import { authInterceptor } from './features/auth/interceptor/auth.interceptor';
 import { AuthService } from './features/auth/services/auth.service';
+import { DATE_PIPE_DEFAULT_OPTIONS } from '@angular/common';
+import { APP_CONFIG } from './config/app-config.token';
+import { APP_CONFIG_VALUE } from './config/app-config.value';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -23,6 +26,14 @@ export const appConfig: ApplicationConfig = {
         options: { darkModeSelector: '[data-color-mode="dark"]' },
       },
     }),
+    {
+      provide: DATE_PIPE_DEFAULT_OPTIONS,
+      useValue: { dateFormat: 'dd.MM.yyyy HH:mm' },
+    },
+    {
+      provide: APP_CONFIG,
+      useValue: APP_CONFIG_VALUE,
+    },
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideZoneChangeDetection(),

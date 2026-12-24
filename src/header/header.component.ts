@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { INavLink } from '../app/interfaces/INavLink';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import { Observable } from 'rxjs';
 import { ThemeService, IThemeState } from '../app/services/theme.service';
 import { ColorMode } from '../enums/ColorMode';
@@ -18,6 +18,8 @@ import { IThemeOption } from '../app/interfaces/IThemeOption';
 import { Theme } from '../enums/Theme';
 import { AuthService } from '../app/features/auth/services/auth.service';
 import { IAuthUser } from '../app/features/auth/interfaces/IAuthUser';
+import { IAppConfig } from '../app/interfaces/IAppConfig';
+import { APP_CONFIG } from '../app/config/app-config.token';
 
 @Component({
   selector: 'app-header',
@@ -29,6 +31,7 @@ import { IAuthUser } from '../app/features/auth/interfaces/IAuthUser';
     FormsModule,
     FontAwesomeModule,
     SelectButtonModule,
+    DatePipe,
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
@@ -36,7 +39,9 @@ import { IAuthUser } from '../app/features/auth/interfaces/IAuthUser';
 export class HeaderComponent {
 
   themeService: ThemeService = inject(ThemeService);
+  appConfig: IAppConfig = inject(APP_CONFIG);
   private authService: AuthService = inject(AuthService);
+
 
   currentUser$: Observable<IAuthUser | null> = this.authService.currentUser$;
 
@@ -55,10 +60,9 @@ export class HeaderComponent {
     },
   ];
 
-  currentTime: string = '';
+  currentTime: Date = new Date();
   clickCount: number = 0;
   showClock: boolean = true;
-
   sunIcon: IconDefinition = faSun;
   moonIcon: IconDefinition = faMoon;
 
@@ -85,7 +89,7 @@ export class HeaderComponent {
 
   constructor() {
     setInterval(() => {
-      this.currentTime = new Date().toString();
+      this.currentTime = new Date();
     }, 1000);
   }
 
@@ -99,6 +103,10 @@ export class HeaderComponent {
 
   onLogout(): void {
     this.authService.logout();
+  }
+
+  get lastLoginAt(): string | null {
+    return this.authService.getLastLoginAt();
   }
 
 }

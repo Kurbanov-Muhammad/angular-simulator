@@ -1,17 +1,21 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MessageType } from '../../enums/message-type';
 import { IMessage } from '../interfaces/IMessage';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { IAppConfig } from '../interfaces/IAppConfig';
+import { APP_CONFIG } from '../config/app-config.token';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MessageService {
 
+  private appConfig: IAppConfig = inject(APP_CONFIG);
+
   private messagesSubject: BehaviorSubject<IMessage[]> = new BehaviorSubject<
     IMessage[]
   >([]);
-
+  
   messages$: Observable<IMessage[]> = this.messagesSubject.asObservable();
 
   showSuccess(text: string): void {
@@ -37,6 +41,9 @@ export class MessageService {
   }
 
   private addMessage(text: string, type: MessageType): void {
+    if (!this.appConfig.enableNotifications) {
+      return;
+    }
     const newId: number = Date.now();
     const newMessage: IMessage = {
       id: newId,
